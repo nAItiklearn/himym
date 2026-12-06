@@ -1,18 +1,23 @@
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, Request
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
+
 
 
 app =FastAPI()
 
+templates= Jinja2Templates(directory="templates")
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
 #dummy data
 posts: list[dict] = [
     {
-        "id":1 ,
+        "id":1,
         "author": "Naitik",
         "title": "this is the coolest website for himym",
         "content": "so cool",
         "date_created": "july 15 , 2009",
-    },
+    },  
     {
             "id":2 ,
             "author": "shrusti",
@@ -22,11 +27,11 @@ posts: list[dict] = [
         },
 ]
 
-@app.get("/", response_class= HTMLResponse, include_in_schema= False)
+@app.get("/", include_in_schema= False)
 ##Its lwk good to hide the html responses because they are for human interactions and not for api docs , so we can hide from /docs using inc_in_schema=False
-def home():
-    return f"<h2>{posts[0]['title']}</h2>"
+def home(request:Request):
+    return templates.TemplateResponse(request,"home.html",{"posts":posts})
 
 @app.get("/api/posts")
-def get_posts():
+def get_posts( ):
     return posts
